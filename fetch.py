@@ -206,12 +206,16 @@ def run():
             never += 1
             continue
         mf = minister_fys(tl, fys)
-        rr = ratio.get(m["district"], {})
-        inn = [rr[f] for f in mf if f in rr]
-        out = [rr[f] for f in fys if f in rr and f not in mf]
-        if not inn or len(out) < 2:
+        rr = dict(ratio.get(m["district"], {}))
+        if m["district"][:2] in ("03", "04", "07"):          # 東日本大震災の復興予算が集中した年度は比べない
+            for f in range(2011, 2016):
+                rr.pop(f, None)
+        inn = sorted(rr[f] for f in mf if f in rr)
+        out = sorted(rr[f] for f in fys if f in rr and f not in mf)
+        if not inn or len(out) < 3:
             continue
-        a, b = sum(inn) / len(inn), sum(out) / len(out)
+        med = lambda a: a[len(a) // 2] if len(a) % 2 else (a[len(a) // 2 - 1] + a[len(a) // 2]) / 2
+        a, b = med(inn), med(out)                            # 災害などで1年だけ大きく動く影響を減らすため中央値
         rows.append({"name": m["name"], "party": m.get("kaiha_s", ""), "district": dname.get(m["district"], m["district"]),
                      "up": a / b - 1, "years": "、".join("%d" % f for f in sorted(mf) if f in rr), "posts": "・".join(sorted(set("・".join(mf.values()).split("・"))))[:80],
                      "in_ratio": a, "out_ratio": b, "n_in": len(inn)})
@@ -224,8 +228,8 @@ def run():
     prows = sorted([{"party": k, "n": len(v), "avg": sum(v) / len(v), "pos": sum(1 for x in v if x > 0)} for k, v in party.items()], key=lambda r: -r["avg"])
     per = "%d〜%d年度" % (fys[0], fys[-1])
     meth = ("総務省『市町村別決算状況調』（%s）の国庫支出金と住民基本台帳人口から、選挙区ごとの1人あたり国庫支出金を計算し、"
-            "同じ都道府県の他の市町村の1人あたり国庫支出金との比を年度ごとに出しました。議員が年度の半分以上大臣だった年度（Wikidataの役職の在任期間）の比の平均を、"
-            "それ以外の年度の平均と比べたのが上振れ率です。区割りは現行のもの（公職選挙法別表第一）を過去の年度にも当てはめ、選挙区をまたぐ市区町村は除いています。" % per)
+            "同じ都道府県の他の市町村の1人あたり国庫支出金との比を年度ごとに出しました。議員が年度の半分以上大臣だった年度（Wikidataの役職の在任期間）の比の中央値を、"
+            "それ以外の年度の中央値と比べたのが上振れ率です（災害で1年だけ大きく動く影響を減らすため中央値を使い、岩手・宮城・福島の2011〜2015年度は除外）。区割りは現行のもの（公職選挙法別表第一）を過去の年度にも当てはめ、選挙区をまたぐ市区町村は除いています。" % per)
     meth_en = "Per-capita national grants to municipalities in each district vs the rest of the prefecture, in fiscal years the member was a minister vs other years (%s)." % per
     src = [{"name": "市町村別決算状況調", "org": "総務省", "url": KESSAN, "license": "政府標準利用規約（第2.0版）"},
            {"name": "大臣の在任期間（P39 役職）", "org": "Wikidata", "url": "https://www.wikidata.org/", "license": "CC0"},
