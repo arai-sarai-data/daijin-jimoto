@@ -1,0 +1,46 @@
+{
+ "repo": "arai-sarai-data/daijin-jimoto",
+ "title": "大臣になると、地元にいくら落ちるか",
+ "title_en": "Does Becoming a Minister Pay Off at Home?",
+ "short": "大臣になると、地元にいくら落ちるか",
+ "short_en": "Does Becoming a Minister Pay Off at Home?",
+ "tagline": "現職の衆議院議員が大臣だった年に、その選挙区の市町村へ入った国のお金（国庫支出金）は増えていたのか。同じ県の他の市町村と比べて測りました。",
+ "tagline_en": "When a lawmaker served as a cabinet minister, did national grants to towns in their district rise compared with the rest of the prefecture?",
+ "color": "#c92a2a",
+ "hashtags": [
+  "大臣",
+  "利益誘導",
+  "国庫支出金"
+ ],
+ "langs": [
+  "ja",
+  "en",
+  "zh",
+  "ko",
+  "es"
+ ],
+ "search": {
+  "placeholder": "議員名・選挙区・市町村で検索",
+  "placeholder_en": "Search"
+ },
+ "about": {
+  "what": "総務省「市町村別決算状況調」の国庫支出金（国から市町村へのお金）を、衆議院の小選挙区ごとに集計し、その選挙区の議員が大臣だった年度とそうでない年度で、同じ都道府県の他の市町村との比を比べます。",
+  "method": "上振れ率＝（大臣在任年度の『選挙区の1人あたり国庫支出金÷同じ県の他市町村の1人あたり国庫支出金』の平均）÷（在任していない年度の同じ比の平均）−1。大臣の在任期間はWikidata（CC0）の役職データ、選挙区と市町村の対応は公職選挙法の区割り（現行）から。",
+  "notes": [
+   "国庫支出金には児童手当や災害復旧など、法律や災害で自動的に決まるお金も含まれます。上振れは大臣の働きかけを意味しません。",
+   "区割りは現行のものを過去の年度にも当てはめています。選挙区をまたぐ市区町村は計算から外しています。",
+   "現職の小選挙区選出議員のみが対象です。",
+   "数字は相関であり、因果関係を示すものではありません。"
+  ]
+ },
+ "contact": "arai-sarai-data@proton.me",
+ "title_zh": "当上大臣后，家乡能多拿多少钱",
+ "tagline_zh": "现任众议员担任大臣的年份里，国家给其选区市町村的拨款是否增加？我们与同县其他市町村做了比较。",
+ "short_zh": "当上大臣后，家乡能多拿多少钱",
+ "title_ko": "장관이 되면 지역구에 얼마가 떨어질까",
+ "tagline_ko": "현직 중의원이 장관이던 해에 그 선거구 시정촌에 들어간 국고지출금이 늘었는지, 같은 현의 다른 시정촌과 비교했습니다.",
+ "short_ko": "장관이 되면 지역구에 얼마가 떨어질까",
+ "title_es": "¿Cuánto dinero llega a casa al ser ministro?",
+ "tagline_es": "¿Aumentaron las subvenciones nacionales a los municipios del distrito mientras su diputado era ministro? Comparado con el resto de la prefectura.",
+ "short_es": "¿Cuánto dinero llega a casa al ser ministro?"
+}
