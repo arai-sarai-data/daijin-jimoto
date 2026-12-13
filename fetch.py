@@ -62,33 +62,57 @@ def find_header(raw, words):
 
 
 def code_col(raw):
+    c = find_header(raw, ["団体", "コード"])
+    if c is not None:
+        return c
     best, n = None, 0
-    for c in range(min(6, raw.shape[1])):
+    for c in range(min(40, raw.shape[1])):
         k = raw.iloc[:, c].astype(str).str.fullmatch(r"\d{5,6}(\.0)?").sum()
         if k > n:
             best, n = c, k
     return best
 
 
+NAMES = {}   # 「都道府県名＋市町村名」→ 団体コード（5桁）。コード列のない古い年度の表に使う
+
+
 def read_sheet(b, words):
     out = {}
     for name, raw in pd.read_excel(io.BytesIO(b), sheet_name=None, header=None, dtype=object).items():
-        cc, vc = code_col(raw), find_header(raw, words)
-        if cc is None or vc is None:
+        vc = find_header(raw, words)
+        if vc is None:
             continue
-        for code, v in zip(raw.iloc[:, cc], raw.iloc[:, vc]):
-            code = str(code).replace(".0", "")
-            if re.fullmatch(r"\d{5,6}", code):
-                x = oc.num(v)
-                if x is not None:
-                    out[code[:5]] = x
+        cc = find_header(raw, ["団体", "コード"])
+        if cc is not None:
+            for code, v in zip(raw.iloc[:, cc], raw.iloc[:, vc]):
+                code = str(code).replace(".0", "")
+                if re.fullmatch(r"\d{5,6}", code):
+                    x = oc.num(v)
+                    if x is not None:
+                        out[code[:5]] = x
+            continue
+        nc = find_header(raw, ["団体名"])
+        if nc is None or not NAMES:
+            continue
+        pref = ""
+        for nm, v in zip(raw.iloc[:, nc], raw.iloc[:, vc]):
+            n = norm(nm) if isinstance(nm, str) else ""
+            if not n:
+                continue
+            if n in oc.PREF or n + "県" in oc.PREF or n + "府" in oc.PREF or n + "都" in oc.PREF:
+                pref = next(p for p in oc.PREF if p in (n, n + "県", n + "府", n + "都"))
+                continue
+            code = NAMES.get(pref + n)
+            x = oc.num(v)
+            if code and x is not None:
+                out[code] = x
     return out
 
 
 def year_data(y, page):
     an = oc.anchors(page, r"\.xlsx?$")
-    rev = [u for u, t, b in an if "歳入内訳" in t + b[-20:]]
-    gai = [u for u, t, b in an if "概況" in t + b[-12:]]
+    rev = [u for u, t, b in an if "歳入内訳" in t]
+    gai = [u for u, t, b in an if "概況" in t]
     oc.check(len(rev) >= 2 and len(gai) >= 2, "%d年度: 歳入内訳・概況のファイルが見つかりません" % y)
     grant, pop = {}, {}
     for u in rev[:2]:
@@ -129,6 +153,12 @@ def minister_fys(tl, fys):
 
 
 def run():
+    for pc in range(1, 48):
+        pj = chiiki("pref/%02d.json" % pc)
+        for c in pj["cities"]:
+            if c.get("c"):
+                NAMES[norm(pj["pref"] + c["n"])] = c["c"][:5]
+                NAMES.setdefault(norm(pj["pref"] + re.sub(r"^.+?郡", "", c["n"])), c["c"][:5])   # 町村の表は郡名を書かない
     years = {}
     for y, page in year_pages():
         try:
@@ -145,6 +175,8 @@ def run():
         pj = chiiki("pref/%02d.json" % pc)
         for c in pj["cities"]:
             ds = c.get("d") or []
+            if not c.get("c"):
+                continue
             muni_name[c["c"][:5]] = pj["pref"] + c["n"]
             if len(ds) == 1:
                 muni_d[c["c"][:5]] = ds[0]
